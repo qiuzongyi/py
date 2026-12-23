@@ -274,13 +274,108 @@ def test_array_algorithms():
     print(x)
 
 
+def test_array_reshape():
+    """
+    改变矩阵形状
+    :return:
+    """
+
+    # 使用 np.arange 生成一个包含 12 个元素的一维数组 (从 0 到 11)
+    arr_1d = np.arange(12)
+    # 一维数组：[ 0  1  2  3  4  5  6  7  8  9 10 11]
+    print(f"一维数组：{arr_1d}")
+    print(arr_1d.shape)  # (12,)
+
+    print("=" * 30)
+
+    """
+    使用 reshape 将其重塑为 3 行 4 列的二维矩阵
+    注意：重塑后的总元素量 (3 * 4 = 12) 必须与原数组一致
+    """
+    arr_2d = arr_1d.reshape(3, 4)
+    print("重塑后的二维矩阵 (3行4列)：")
+
+    """
+    [[ 0  1  2  3]
+    [ 4  5  6  7]
+    [ 8  9 10 11]]
+    """
+    print(arr_2d)
+    print(arr_2d.shape)  # (3, 4)
+
+    print("=" * 30)
+    arr_2d = arr_1d.reshape(1, arr_1d.size)
+    print("重塑成二维矩阵 (提升维度)")
+    """
+    [[ 0  1  2  3  4  5  6  7  8  9 10 11]]
+    """
+    print(arr_2d)
+    print(arr_2d.shape)  # (1, 12)
+
+    print("=" * 30)
+
+    """
+    标准形式：
+    比如：使用 -1 让 NumPy 自动计算行数
+    指定为 2 列，NumPy 会自动算出需要 6 行 (12 / 2 = 6)
+    """
+    arr_auto = arr_1d.reshape(-1, 2)
+    print("自动计算行数的矩阵 (6行2列)：")
+
+    """
+    [[ 0  1]
+    [ 2  3]
+    [ 4  5]
+    [ 6  7]
+    [ 8  9]
+    [10 11]]
+    """
+    print(arr_auto)
+
+
+def test_array_fancy_indexing():
+    """
+    花式索引
+    :return:
+    """
+    y = np.array([
+        [0.1, 0.2, 0.7],  # 样本 0：模型觉得 70% 是汽车
+        [0.8, 0.1, 0.1],  # 样本 1：模型觉得 80% 是猫
+        [0.3, 0.4, 0.3]  # 样本 2：模型觉得 40% 是狗（猜得不太自信）
+    ])
+
+    """
+    假设这三个样本的真实正确答案分别是：汽车、猫、狗。对应的类别数字索引就是 [2, 0, 1]。
+    """
+    t = np.array([2, 0, 1])
+
+    batch_size = y.shape[0]
+
+    """
+    使用 y[np.arange(batch_size), t] 获取预测概率 t 对应的概率值 (probabilities)
+    
+    1.np.arange(batch_size) 会生成：np.array([0, 1, 2])（行索引）
+    2.t 的值是：np.array([2, 0, 1])（列索引）
+    3.组合在一起，y[[0, 1, 2], [2, 0, 1]] 实际上是在矩阵 y 中，成对地去抽取指定坐标的元素：
+        1.抽取 y[0, 2] -> 第 0 行，第 2 列 -> 值是 0.7
+        2.抽取 y[1, 0] -> 第 1 行，第 0 列 -> 值是 0.8
+        3.抽取 y[2, 1] -> 第 2 行，第 1 列 -> 值是 0.4
+        
+    提取结果：得到一个一维数组 [0.7, 0.8, 0.4]
+    """
+    p_t = y[np.arange(batch_size), t]
+    print(p_t)
+
+
 def _main():
     # test_array_one_dim()
     # test_array_two_dim()
     # test_array_broadcast()
     # test_array_slip()
     # test_array_exp()
-    test_array_algorithms()
+    # test_array_algorithms()
+    # test_array_reshape()
+    test_array_fancy_indexing()
 
 
 if __name__ == '__main__':

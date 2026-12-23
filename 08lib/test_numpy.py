@@ -1,4 +1,5 @@
 import numpy as np
+from matplotlib import pyplot as plt
 
 
 def test_np_where():
@@ -146,11 +147,206 @@ def test_np_zeros():
     print(np.zeros(2, dtype=int))  # [0 0]
 
 
+def test_np_arange():
+    """
+    生成一个等差数列
+    靠步长控制间隔
+
+    特点：
+    包含头，包含尾
+    :return:
+    """
+
+    # 使用 np.arange 生成一个包含 12 个元素的一维数组 (从 0 到 11)
+    arr_1d = np.arange(12)
+    # 一维数组：[ 0  1  2  3  4  5  6  7  8  9 10 11]
+    print(f"一维数组：{arr_1d}")
+    print(arr_1d.shape)  # (12,)
+
+    # [ 0  2  4  6  8 10]
+    print(np.arange(0, 12, 2))
+
+
+def test_np_linespace():
+    """
+    生成一个等差数列
+    靠数量控制间隔
+
+    特点：
+    包含头包含尾
+    是一个浮点数
+    :return:
+    """
+    # [ 0.   2.4  4.8  7.2  9.6 12. ]
+    print(np.linspace(0, 12, 6))
+
+
+def test_np_meshgrid():
+    """
+    生成网格，组成矩阵
+    :return:
+    """
+    nx, ny = (3, 2)
+    x = np.linspace(0, 1, nx)  # x轴3等分，x轴是3条垂直与x轴的线
+    y = np.linspace(0, 1, ny)  # y轴2等分，y轴是2条垂直于y轴的线
+
+    # [0.  0.5 1. ]
+    print(x)
+    # print(x.shape)  # (3,)
+
+    # [0. 1.]
+    print(y)
+    # print(y.shape)  # (2,)
+
+    """
+    由2个网格的数字两两组合，组成一个矩阵，主要是为了NumPy方便计算
+    mesh网格的形状：
+    - 3条垂直与x轴的线
+    - 2条垂直于y轴的线
+    结果是就 2行 3列
+
+    解析说明：
+    1.为什么要拆成两个？
+    当你要计算高度 Z 时，计算机需要把这两个矩阵相同位置的数字拼在一起，组成一个坐标点 (x, y)
+    
+    2.比如看矩阵中第2行、第2列的位置：
+    X 里的数字是 0.5
+    y 里的数字是 1
+    它们俩一组合，就成功锁定了平面上的一个采样点：(0.5, 1)
+    
+    这样一来，两个 2×3 的矩阵里的所有位置一一对应，就穷举出了空间中所有的 (2 times 3 = 6) 个坐标点：
+    (0,0), (0.5,0), (1,0)
+    (0,1), (0.5,1), (1,1)
+    
+    """
+    xv, yv = np.meshgrid(x, y)
+
+    """
+    竖着看，shape的行是有y决定的
+    
+    [[0.  0.5 1. ]
+    [0.  0.5 1. ]]
+    """
+    print(xv)
+
+    """
+    横着看，shape的列是有x决定的
+    
+    [[0. 0. 0.]
+    [1. 1. 1.]]
+    """
+    print(yv)
+
+    # plt.plot(xv, yv)
+    plt.plot(xv, yv, marker='o', color='k', linestyle='none')
+    plt.show()
+
+
+def test_np_meshgrid_sparse():
+    """
+    稀疏网格
+    :return:
+    """
+    nx, ny = (3, 2)
+    x = np.linspace(0, 1, nx)
+    y = np.linspace(0, 1, ny)
+
+    xv, yv = np.meshgrid(x, y)
+
+    """
+    [[0.  0.5 1. ]
+    [0.  0.5 1. ]]
+    """
+    print(xv)
+    print(xv.shape)  # (2, 3)
+
+    """
+    [[0. 0. 0.]
+    [1. 1. 1.]]
+    """
+    print(yv)
+    print(yv.shape)  # (2, 3)
+
+    zz = np.sqrt(xv ** 2 + yv ** 2)
+
+    # 稀疏网格
+    xv, yv = np.meshgrid(x, y, sparse=True)
+
+    """
+    [[0.  0.5 1. ]]
+    """
+    print(xv)
+    print(xv.shape)  # (1, 3)
+
+    """
+    [[0.]
+    [1.]]
+    """
+    print(yv)
+    print(yv.shape)  # (2, 1)
+
+    zs = np.sqrt(xv ** 2 + yv ** 2)
+    print(np.array_equal(zz, zs))  # True
+
+
+def test_np_meshgrid_contourf():
+    x = np.linspace(-5, 5, 101)
+    y = np.linspace(-5, 5, 101)
+
+    xx, yy = np.meshgrid(x, y)
+
+    # 开根号
+    zz = np.sqrt(xx ** 2 + yy ** 2)
+
+    # print(xx.shape)  # ((101, 101)
+    # print(yy.shape)  # ((101, 101)
+
+    # 稀疏矩阵
+    # xv, yv = np.meshgrid(x, y, sparse=True)
+    # zs = np.sqrt(xv ** 2 + yv ** 2)
+    # print(zz.shape)  # ((101, 101)
+
+    """
+    绘制点
+    """
+    # plt.plot(xx, yy, marker='o', color='k', linestyle='none')
+
+    """
+    绘制颜色填充的等高线
+    这个函数比普通的 plt.contour 多个一个 f（代表 Filled，即填充）
+    
+    它不仅会把高度相同的点用线条连起来，还会在这些等高线之间的区域，自动涂上不同的颜色渐变
+    """
+    plt.contourf(xx, yy, zz)
+    # plt.contourf(xx, yy, zs)
+
+    """
+    锁定横纵坐标轴的物理比例
+    作用：它强行规定 “X 轴上的 1 个单位长度，在屏幕上的物理厘米数必须等于 Y 轴上的 1 个单位长度”
+    
+    为什么必须要它？
+    默认情况下，matplotlib 会为了铺满整个软件窗口，自动把图形拉伸。你的圆形等高线就会被拍扁成椭圆
+    
+    """
+    plt.axis('scaled')
+    plt.colorbar()
+
+    # # plt.contourf(x, y, zs)
+    plt.show()
+
+
 def _main():
     # test_np_where()
     # test_np_argmax()
-    test_np_argmax_axis()
+    # test_np_argmax_axis()
     # test_np_zeros()
+
+    # test_np_arange()
+    # test_np_linespace()
+
+    # test_np_meshgrid()
+    # test_np_meshgrid_sparse()
+    test_np_meshgrid_contourf()
 
 
 if __name__ == '__main__':
